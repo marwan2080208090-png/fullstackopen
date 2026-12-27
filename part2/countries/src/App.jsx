@@ -1,6 +1,39 @@
 import { useEffect, useState } from 'react'
 import axios from 'axios'
 
+const Weather = ({ capital }) => {
+  const [weather, setWeather] = useState(null)
+  const apiKey = import.meta.env.VITE_SOME_KEY
+
+  useEffect(() => {
+    if (!capital) {
+      return
+    }
+    axios
+      .get(
+        `https://api.openweathermap.org/data/2.5/weather?q=${capital}&units=metric&appid=${apiKey}`
+      )
+      .then((response) => setWeather(response.data))
+      .catch(() => setWeather(null))
+  }, [capital, apiKey])
+
+  if (!weather) {
+    return null
+  }
+
+  return (
+    <div>
+      <h2>Weather in {capital}</h2>
+      <p>temperature {weather.main.temp} Celsius</p>
+      <img
+        src={`https://openweathermap.org/img/wn/${weather.weather[0].icon}@2x.png`}
+        alt="weather icon"
+      />
+      <p>wind {weather.wind.speed} m/s</p>
+    </div>
+  )
+}
+
 const CountryDetails = ({ country }) => (
   <div>
     <h1>{country.name.common}</h1>
@@ -13,6 +46,7 @@ const CountryDetails = ({ country }) => (
       ))}
     </ul>
     <img src={country.flags.png} alt={`flag of ${country.name.common}`} width="150" />
+    <Weather capital={country.capital?.[0]} />
   </div>
 )
 
